@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Vaultline Guard",
+  "version": "0.2.0",
+  "description": "Flags scam and phishing mails in Gmail and explains why. Runs entirely on your device.",
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon.png" },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Vaultline Guard",
+    "default_icon": { "16": "icon16.png", "48": "icon48.png", "128": "icon.png" }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://mail.google.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

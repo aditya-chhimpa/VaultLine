@@ -1,0 +1,178 @@
+rules:
+  # ---------- Gates (weight 0, never shown) ----------
+  - id: external
+    weight: 0
+    reason: ""
+    condition: { type: external_sender }
+
+  - id: offer_language
+    weight: 0
+    reason: ""
+    condition:
+      type: keywords_any
+      keywords: [internship, "industrial training", training, placement, stipend, certif, enrol, enroll, scholarship, "skill development", "career development"]
+
+  - id: admin_notice_language
+    weight: 0
+    reason: ""
+    condition:
+      type: keywords_any
+      keywords: [notice, "office communication", advisory, circular, undertaking, "student information"]
+
+  # ---------- Who is pretending to be whom ----------
+  - id: targets_your_institute
+    weight: 20
+    reason: "An outside sender uses your institute's name ({institute}) to look official"
+    requires: [external]
+    requiresAny: [offer_language, admin_notice_language]
+    condition: { type: institute_mentioned, field: any }
+
+  - id: student_id_in_subject
+    weight: 15
+    reason: "Has a student ID in the subject, a common trick to look personal"
+    requires: [external]
+    condition: { type: student_id_present, field: subject }
+
+  - id: fake_reference_number
+    weight: 20
+    reason: "Subject carries an official-looking reference number, but it comes from outside"
+    requires: [external]
+    condition:
+      type: regex_any
+      field: subject
+      patterns:
+        - '\bref(?:erence)?\b\.?\s*[:#-]?\s*[a-z0-9]+(?:[/_-][a-z0-9]+)+'
+        - '\b[a-z]{2,6}[/_-]\d{4}[/_-][a-z0-9]{3,}\b'
+
+  - id: mass_addressed_students
+    weight: 10
+    reason: "Addressed to a whole group of students, not to you by name"
+    requires: [external]
+    requiresAny: [offer_language, admin_notice_language]
+    condition:
+      type: regex_any
+      field: body
+      patterns:
+        - '(?:^|\n)\s*dear\s+[^\n]{0,80}\b(?:students|candidates|aspirants|learners)\b'
+
+  - id: brand_sender_mismatch
+    weight: 15
+    reason: "Mentions {brand} but the sender is not {brand}"
+    requires: [external, offer_language]
+    condition: { type: brand_sender_mismatch }
+
+  - id: multiple_brands
+    weight: 10
+    reason: "Names several big companies in one offer"
+    requires: [external, offer_language]
+    condition: { type: multiple_brands, min: 2 }
+
+  - id: credibility_stacking
+    weight: 15
+    reason: "Piles on official-sounding badges ({terms})"
+    requires: [external, offer_language]
+    condition:
+      type: distinct_terms_gte
+      min: 2
+      terms: [aicte, nsdc, "skill india", nasscom, iso, "startup india", msme, ugc, government, govt, iit, accredited, verified, approved, recognised, recognized, certified, certification, mca, "ministry of corporate affairs", "all india council for technical education"]
+
+  # ---------- Where it sends you ----------
+  - id: form_only_links
+    weight: 20
+    reason: "Everything points to a public form or chat group, not an official website"
+    requires: [external]
+    requiresAny: [offer_language, admin_notice_language]
+    condition:
+      type: links_only_to
+      patterns: ["forms.gle", "docs.google.com/forms", "forms.office.com", "forms.cloud.microsoft", "typeform.com", "chat.whatsapp.com", "t.me/"]
+      ignoreHosts: [gstatic.com, schema.org, w3.org, google.com, googleapis.com]
+
+  # ---------- What it asks and how it pressures ----------
+  - id: fee_demand
+    weight: 20
+    reason: "Asks you to pay a fee"
+    requires: [external, offer_language]
+    condition:
+      type: keywords_any
+      keywords: ["training fee", "registration fee", "enrollment fee", "enrolment fee", "processing fee", "scholarship code", "pay a fee", "fee is applicable", "registration charges", "refundable"]
+
+  - id: referral_code
+    weight: 10
+    reason: "Uses a referral or promo code, often to track sign-ups or look exclusive"
+    requires: [external, offer_language]
+    condition:
+      type: keywords_any
+      keywords: ["referral code", "referral id", "promo code", "coupon code", "discount code"]
+
+  - id: spread_request
+    weight: 15
+    reason: "Asks you to share the link in class or group chats, a common way these scams spread"
+    requires: [external]
+    requiresAny: [offer_language, admin_notice_language]
+    condition:
+      type: keywords_any
+      keywords: ["share the above link", "share this link", "share the link", "share this mail", "share this email", "forward this mail", "forward this email", "class groups", "whatsapp group", "share with your friends", "share with your batchmates"]
+
+  - id: too_good_offer
+    weight: 8
+    reason: "Advertises a high stipend or a guaranteed outcome"
+    requires: [external, offer_language]
+    condition:
+      type: keywords_any
+      keywords: ["stipend ranging", "stipend up to", "stipend of", "guaranteed placement", "100% placement", "job guarantee", "guaranteed job"]
+
+  - id: mandatory_pressure
+    weight: 10
+    reason: "An outside sender calls it 'mandatory'. Only your institute can make something mandatory"
+    requires: [external]
+    requiresAny: [offer_language, admin_notice_language]
+    condition:
+      type: keywords_any
+      keywords: [mandatory, compulsory, "must enroll", "must enrol", "all students must", "urgent response"]
+
+  - id: deadline_pressure
+    weight: 8
+    reason: "Pushes a tight deadline"
+    requires: [external]
+    requiresAny: [offer_language, admin_notice_language]
+    condition:
+      type: keywords_any
+      keywords: ["last date", "apply by", "last day", "final call", "final reminder", "final opportunity", "last chance", "closes today", "limited seats", "limited spots", hurry, deadline]
+
+  - id: selection_claim
+    weight: 10
+    reason: "Says you were shortlisted or selected. Check whether you actually applied"
+    requires: [external, offer_language]
+    condition:
+      type: keywords_any
+      keywords: [shortlisted, "you have been selected", "you've been selected", "profile has been chosen", "profile was chosen", congratulations]
+
+  # ---------- Who is sending ----------
+  - id: freemail_offer
+    weight: 15
+    reason: "Comes from a free personal mail account but speaks for a company or institute"
+    requires: [external, offer_language]
+    condition:
+      type: sender_domain_in
+      domains: [gmail.com, googlemail.com, outlook.com, hotmail.com, yahoo.com, yahoo.in, rediffmail.com, proton.me, protonmail.com, icloud.com]
+
+  - id: foreign_academic_sender
+    weight: 10
+    reason: "Sent from another institution's mail domain, yet pitched at your students"
+    requires: [external, offer_language]
+    condition:
+      type: sender_domain_suffix_any
+      suffixes: [".edu", ".edu.in", ".ac.in", ".ac.uk", ".edu.au"]
+
+  - id: styled_subject
+    weight: 8
+    reason: "Subject uses lookalike letters, often to slip past spam filters"
+    requires: [external]
+    condition: { type: styled_unicode, minRatio: 0.3 }
+
+  - id: weak_authentication
+    weight: 10
+    reason: "The sender's domain fails or lacks standard checks (SPF, DKIM or DMARC)"
+    requires: [external]
+    requiresAny: [offer_language, admin_notice_language]
+    condition: { type: auth_weak }

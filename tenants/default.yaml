@@ -1,0 +1,19 @@
+institute: ""
+domains: []
+aliases: []
+studentIdPattern: ""
+brands:
+  - { name: Microsoft, domains: [microsoft.com, microsoftonline.com] }
+  - { name: IBM,       domains: [ibm.com] }
+  - { name: Meta,      domains: [meta.com, facebook.com, fb.com] }
+  - { name: Google,    domains: [google.com] }
+  - { name: Adobe,     domains: [adobe.com] }
+  - { name: Accenture, domains: [accenture.com] }
+  - { name: Wipro,     domains: [wipro.com] }
+  - { name: Infosys,   domains: [infosys.com] }
+  - { name: TCS,       domains: [tcs.com] }
+  - { name: Amazon,    domains: [amazon.com, amazon.in] }
+  - { name: Cisco,     domains: [cisco.com] }
+  - { name: Apple,     domains: [apple.com] }
+trustedDomains: []
+thresholds: { warn: 40, high: 70 }
