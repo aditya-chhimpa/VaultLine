@@ -36,4 +36,4 @@ Then open `chrome://extensions`, enable Developer mode, choose "Load unpacked" a
 Mail bodies and personal data are never sent anywhere by Vaultline. See `SECURITY.md`.
 
 ## Built by
-Aditya Chhimpa ([@aditya-chhimpa]([https://github.com/n0b1suk3](https://github.com/aditya-chhimpa))).
+Aditya Chhimpa ([@aditya-chhimpa](https://github.com/aditya-chhimpa))
