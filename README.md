@@ -19,9 +19,6 @@ and explains why it looks risky.
 Early development.
 - [x] Scoring engine and rules (`core/`, `rules/`)
 - [x] Chrome extension for Gmail (`extension/`)
-- [ ] Go backend
-- [ ] Admin dashboard
-- [ ] Docker packaging and handover docs
 
 ## Run the tests
     cd core
