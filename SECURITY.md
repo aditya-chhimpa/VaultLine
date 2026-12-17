@@ -7,7 +7,6 @@ Please do not open a public issue. Email <your-email> with details and steps to 
 - The extension requests no browser permissions and stores nothing.
 - Mail bodies, subjects and personal identities are never stored or transmitted by Vaultline.
 - The "Report spam" button only clicks Gmail's own Report spam button. What Gmail does with that report is governed by Google.
-- When the planned backend exists, reports will contain only: sender domain, link domains, rule IDs, score, timestamp.
 - Never commit real mail data (.mbox, .eml, .csv exports) to this repository.
 
 ## Known limitations
